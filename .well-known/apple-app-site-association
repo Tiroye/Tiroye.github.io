@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID_PLACEHOLDER.com.tiroye.choirfolder"],
+        "components": [
+          { "/": "/choirfolder/join/*", "comment": "Choir Folder invite links. TEAMID_PLACEHOLDER must be replaced with the Apple Developer Team ID." }
+        ]
+      }
+    ]
+  }
+}
