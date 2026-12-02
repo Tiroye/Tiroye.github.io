@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-A/XgJc4w1mJl9uYuPVM0osdkeTSqguHpEl0HW5GVHoc='; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Choir Folder</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f1ea;
+      --text: #1c1917;
+      --muted: #44403c;
+      --surface: #fffcf7;
+      --line: #d6d3d1;
+      --accent: #14532d;
+      --on-accent: #ffffff;
+      --accent-ink: #14532d;
+      --focus: #9a3412;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12110f;
+        --text: #f7f4ee;
+        --muted: #e4ddd2;
+        --surface: #1c1a17;
+        --line: #57534e;
+        --accent: #86efac;
+        --on-accent: #052e16;
+        --accent-ink: #86efac;
+        --focus: #fdba74;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    main {
+      max-width: 36rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+    }
+
+    .brand {
+      margin: 0 0 1rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin: 1.5rem 0 0.5rem;
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+
+    p { margin: 0 0 1rem; }
+
+    .label { margin-bottom: 0.4rem; font-weight: 700; }
+
+    .code {
+      margin: 0 0 1.25rem;
+      padding: 1rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: clamp(1.6rem, 6vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.06em;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.7rem 1rem;
+      border: 2px solid var(--accent);
+      border-radius: 0.75rem;
+      background: var(--accent);
+      color: var(--on-accent);
+      font: inherit;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .button.secondary {
+      background: transparent;
+      color: var(--accent-ink);
+    }
+
+    .note { color: var(--muted); }
+
+    .store {
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    ol {
+      margin: 0 0 1.25rem;
+      padding-left: 1.25rem;
+    }
+
+    li + li { margin-top: 0.35rem; }
+
+    :focus { outline: none; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    @media (min-width: 36rem) {
+      .actions { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <p class="brand">Choir Folder</p>
+    <div id="view"></div>
+    <noscript>
+      <h1>JavaScript is required</h1>
+      <p>This page reads an invite code from the link. Turn on JavaScript, or type the code from your director into Choir Folder.</p>
+    </noscript>
+  </main>
+  <script>
+(function () {
+  var joinPattern = /^\/choirfolder\/join\/([^/]+)\/?$/;
+  var codePattern = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8,32}$/;
+  var view = document.getElementById("view");
+
+  function append(parent, child) {
+    if (child == null) {
+      return;
+    }
+    if (typeof child === "string") {
+      parent.appendChild(document.createTextNode(child));
+      return;
+    }
+    parent.appendChild(child);
+  }
+
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    var key;
+    if (attrs) {
+      for (key in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, key)) {
+          node.setAttribute(key, attrs[key]);
+        }
+      }
+    }
+    var i;
+    for (i = 2; i < arguments.length; i += 1) {
+      append(node, arguments[i]);
+    }
+    return node;
+  }
+
+  function show(title, nodes) {
+    document.title = title;
+    view.textContent = "";
+    var i;
+    for (i = 0; i < nodes.length; i += 1) {
+      view.appendChild(nodes[i]);
+    }
+  }
+
+  function pageNotFound() {
+    show("Page not found", [
+      el("h1", null, "Page not found"),
+      el("p", null, "This address does not match a published page.")
+    ]);
+  }
+
+  function incomplete() {
+    show("Invite link incomplete", [
+      el("h1", null, "This link looks incomplete"),
+      el("p", null, "Get the code from your choir director.")
+    ]);
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.setAttribute("aria-hidden", "true");
+    area.style.position = "fixed";
+    area.style.top = "0";
+    area.style.left = "0";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function copyText(text) {
+    var clipboard = navigator.clipboard;
+    if (clipboard && typeof clipboard.writeText === "function") {
+      return clipboard.writeText(text).then(function () {
+        return true;
+      }, function () {
+        return fallbackCopy(text);
+      });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function valid(code) {
+    var status = el("p", {
+      id: "copy-status",
+      class: "status",
+      role: "status",
+      "aria-live": "polite"
+    }, "");
+    var copyButton = el("button", { type: "button", class: "button" }, "Copy code");
+    copyButton.addEventListener("click", function () {
+      copyText(code).then(function (ok) {
+        status.textContent = ok
+          ? "Code copied."
+          : "Copy is unavailable. Select the code and copy it manually.";
+      });
+    });
+    show("Join a choir on Choir Folder", [
+      el("h1", null, "Join a choir on Choir Folder"),
+      el("p", { id: "code-label", class: "label" }, "Your invite code"),
+      el("p", {
+        id: "invite-code",
+        class: "code",
+        spellcheck: "false",
+        "aria-labelledby": "code-label"
+      }, code),
+      el("div", { class: "actions" },
+        copyButton,
+        el("a", {
+          class: "button secondary",
+          href: "choirfolder://join/" + encodeURIComponent(code)
+        }, "Open in Choir Folder")
+      ),
+      status,
+      el("h2", null, "How to join"),
+      el("ol", null,
+        el("li", null, "Install Choir Folder."),
+        el("li", null, "Open it."),
+        el("li", null, "Tap Join a choir."),
+        el("li", null, "Type this code.")
+      ),
+      el("p", { class: "note" }, "Placeholder only. The App Store listing is not available yet."),
+      el("a", {
+        class: "store",
+        href: "#",
+        "data-app-store-link": "placeholder"
+      }, "App Store link coming soon")
+    ]);
+  }
+
+  var match = joinPattern.exec(location.pathname);
+  if (!match) {
+    pageNotFound();
+    return;
+  }
+
+  var decoded;
+  try {
+    decoded = decodeURIComponent(match[1]);
+  } catch (err) {
+    incomplete();
+    return;
+  }
+
+  var code = decoded.trim().toUpperCase();
+  if (!codePattern.test(code)) {
+    incomplete();
+    return;
+  }
+
+  valid(code);
+}());
+  </script>
+</body>
+</html>
